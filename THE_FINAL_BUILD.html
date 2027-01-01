@@ -1,0 +1,2398 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>tf2 6s draft</title>
+  <style>
+    /* ============================================================
+       CLASSIC UTILITARIAN DARK MODE (logs.tf / tftv style)
+       Flat 1px borders, zero gradients, zero shadows, system fonts
+       ============================================================ */
+    * {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background-color: #18191b;
+      color: #d8dce0;
+      font-family: Verdana, Geneva, Tahoma, sans-serif;
+      font-size: 12px;
+      line-height: 1.45;
+    }
+
+    a {
+      color: #6ca9e6;
+      text-decoration: none;
+    }
+    a:hover {
+      text-decoration: underline;
+    }
+
+    .mono {
+      font-family: Consolas, "Courier New", monospace;
+    }
+
+    .muted {
+      color: #8f969e;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    /* Top Navigation Bar (42px flat dark bar) */
+    .topbar {
+      background-color: #111214;
+      color: #d8dce0;
+      min-height: 42px;
+      border-bottom: 1px solid #2c2f33;
+    }
+
+    .topbar-inner {
+      max-width: 1320px;
+      margin: 0 auto;
+      padding: 0 12px;
+      min-height: 42px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .topbar-left {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+
+    .site-title {
+      font-size: 14px;
+      font-weight: bold;
+      color: #ffffff;
+      letter-spacing: 0.2px;
+    }
+
+    .turn-indicator {
+      font-size: 12px;
+      color: #8f969e;
+    }
+
+    .turn-indicator strong {
+      color: #ffffff;
+    }
+
+    .team-sq {
+      display: inline-block;
+      width: 8px;
+      height: 8px;
+      margin-right: 4px;
+      vertical-align: middle;
+    }
+
+    .topbar-right {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+      font-size: 12px;
+    }
+
+    .nav-status {
+      color: #8f969e;
+    }
+
+    .sync-live {
+      color: #7cd698;
+    }
+
+    .sync-local {
+      color: #e6b85c;
+    }
+
+    .sync-dot {
+      display: inline-block;
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      margin-right: 4px;
+      vertical-align: middle;
+      background-color: #8f969e;
+    }
+
+    .sync-live .sync-dot {
+      background-color: #52c474;
+    }
+
+    .sync-local .sync-dot {
+      background-color: #d9a036;
+    }
+
+    .nav-link-btn {
+      background: none;
+      border: none;
+      color: #6ca9e6;
+      font-family: inherit;
+      font-size: 12px;
+      padding: 4px 2px;
+      cursor: pointer;
+    }
+    .nav-link-btn:hover {
+      color: #96c4f2;
+      text-decoration: underline;
+    }
+
+    /* Inline Status Banner */
+    .status-banner {
+      max-width: 1320px;
+      margin: 10px auto 0 auto;
+      padding: 0 12px;
+    }
+
+    .status-banner-inner {
+      padding: 6px 10px;
+      border: 1px solid #32363b;
+      background-color: #202225;
+      font-size: 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .status-banner-inner.info {
+      background-color: #1c242e;
+      border-color: #344a63;
+      color: #b8d4f0;
+    }
+    .status-banner-inner.success {
+      background-color: #1c2920;
+      border-color: #33573d;
+      color: #b5e0c0;
+    }
+    .status-banner-inner.error {
+      background-color: #2e1c1c;
+      border-color: #663333;
+      color: #f0b8b8;
+    }
+
+    /* Main 2-Column Layout */
+    .container {
+      max-width: 1320px;
+      margin: 12px auto 24px auto;
+      padding: 0 12px;
+      display: flex;
+      align-items: flex-start;
+      gap: 14px;
+    }
+
+    .main-col {
+      flex: 1 1 68%;
+      min-width: 0;
+    }
+
+    .side-col {
+      flex: 0 0 32%;
+      min-width: 280px;
+    }
+
+    @media (max-width: 960px) {
+      .container {
+        flex-direction: column;
+      }
+      .main-col, .side-col {
+        width: 100%;
+        flex: none;
+        min-width: 0;
+      }
+    }
+
+    /* Panels */
+    .panel {
+      background-color: #202225;
+      border: 1px solid #32363b;
+      border-radius: 2px;
+    }
+
+    .panel-header {
+      background-color: #26292d;
+      border-bottom: 1px solid #32363b;
+      padding: 7px 10px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .panel-title {
+      font-size: 13px;
+      font-weight: bold;
+      color: #d8dce0;
+      margin: 0;
+    }
+
+    /* Flat Buttons & Form Controls */
+    .btn {
+      background-color: #2c3035;
+      border: 1px solid #434850;
+      border-radius: 2px;
+      color: #d8dce0;
+      padding: 4px 9px;
+      font-family: inherit;
+      font-size: 12px;
+      cursor: pointer;
+      line-height: 1.3;
+    }
+    .btn:hover:not(:disabled) {
+      background-color: #363b42;
+      border-color: #545b66;
+    }
+    .btn:disabled {
+      color: #636970;
+      background-color: #23262a;
+      border-color: #32363b;
+      cursor: not-allowed;
+    }
+
+    .btn-active {
+      background-color: #383d45;
+      border-color: #c8762d;
+      color: #ffffff;
+    }
+    .btn-active:hover:not(:disabled) {
+      background-color: #414750;
+      border-color: #d98236;
+    }
+
+    .btn-primary {
+      background-color: #b85d19;
+      border: 1px solid #d4742a;
+      color: #ffffff;
+    }
+    .btn-primary:hover:not(:disabled) {
+      background-color: #cc6a20;
+      border-color: #e08238;
+    }
+
+    .btn-danger {
+      background-color: #8a2c2c;
+      border: 1px solid #a83c3c;
+      color: #f5e0e0;
+    }
+    .btn-danger:hover:not(:disabled) {
+      background-color: #a33636;
+      border-color: #bd4848;
+    }
+
+    input[type="text"],
+    input[type="number"],
+    select,
+    textarea {
+      font-family: inherit;
+      font-size: 12px;
+      color: #d8dce0;
+      background-color: #141618;
+      border: 1px solid #3a3f45;
+      border-radius: 2px;
+      padding: 4px 7px;
+    }
+    input[type="text"]:focus,
+    input[type="number"]:focus,
+    select:focus,
+    textarea:focus {
+      outline: none;
+      border-color: #6ca9e6;
+    }
+
+    /* Filter Toolbar */
+    .toolbar {
+      padding: 8px 10px;
+      border-bottom: 1px solid #32363b;
+      background-color: #26292d;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .toolbar-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .class-btn-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 4px;
+    }
+
+    .filter-controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .checkbox-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      cursor: pointer;
+      user-select: none;
+    }
+
+    /* Subtle Flat Division Tags */
+    .div-tag {
+      display: inline-block;
+      padding: 1px 5px;
+      font-size: 11px;
+      border-radius: 2px;
+      border: 1px solid #3a3f45;
+      background-color: #2a2e33;
+      color: #d8dce0;
+      white-space: nowrap;
+    }
+    .div-invite { background-color: #3a2a16; border-color: #6e4e24; color: #f0c451; }
+    .div-advanced { background-color: #2d2238; border-color: #563e6e; color: #d0b3f0; }
+    .div-main { background-color: #1c2c3d; border-color: #345475; color: #8fc4f5; }
+    .div-intermediate { background-color: #1c3329; border-color: #325e4b; color: #8ad6b4; }
+    .div-amateur { background-color: #2c2f33; border-color: #4a4f57; color: #c4cad0; }
+    .div-newcomer { background-color: #25272a; border-color: #3e4248; color: #a0a7b0; }
+
+    /* Player Pool Table */
+    .table-wrap {
+      width: 100%;
+      overflow-x: auto;
+    }
+
+    table.pool-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12px;
+    }
+
+    table.pool-table th {
+      text-align: left;
+      background-color: #26292d;
+      border-bottom: 1px solid #32363b;
+      padding: 6px 8px;
+      font-weight: bold;
+      color: #d8dce0;
+      white-space: nowrap;
+      user-select: none;
+    }
+
+    table.pool-table th.num,
+    table.pool-table td.num {
+      text-align: right;
+    }
+
+    table.pool-table th.sortable {
+      cursor: pointer;
+    }
+    table.pool-table th.sortable:hover {
+      background-color: #2e3238;
+    }
+
+    table.pool-table td {
+      padding: 6px 8px;
+      border-bottom: 1px solid #2e3237;
+      vertical-align: middle;
+    }
+
+    table.pool-table tbody tr:nth-child(odd) {
+      background-color: #202225;
+    }
+    table.pool-table tbody tr:nth-child(even) {
+      background-color: #1c1e21;
+    }
+    table.pool-table tbody tr:hover {
+      background-color: #2a2d32;
+    }
+
+    table.pool-table th.col-sorted {
+      background-color: #2f2b1e;
+      color: #f0c451;
+    }
+    table.pool-table td.col-sorted {
+      background-color: #2f2b1e;
+      color: #f0c451;
+      font-weight: bold;
+    }
+
+    .player-name {
+      font-weight: bold;
+      color: #ffffff;
+    }
+
+    .player-steamid {
+      display: block;
+      font-size: 10px;
+      color: #8f969e;
+    }
+
+    .hrs-main {
+      font-weight: bold;
+      color: #ffffff;
+    }
+
+    .action-cell {
+      white-space: nowrap;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .empty-row td {
+      padding: 22px 14px;
+      text-align: center;
+      color: #8f969e;
+      background-color: #202225;
+    }
+
+    /* Sidebar Tabs & Rosters */
+    .side-tabs {
+      display: flex;
+      background-color: #26292d;
+      border-bottom: 1px solid #32363b;
+    }
+
+    .side-tab-btn {
+      flex: 1;
+      background: none;
+      border: none;
+      border-bottom: 2px solid transparent;
+      padding: 8px 10px;
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: bold;
+      color: #8f969e;
+      cursor: pointer;
+    }
+    .side-tab-btn:hover {
+      color: #d8dce0;
+      background-color: #2c3035;
+    }
+    .side-tab-btn.active {
+      color: #ffffff;
+      background-color: #383d45;
+      border-bottom-color: #c8762d;
+    }
+
+    .side-body {
+      padding: 10px;
+    }
+
+    .team-box {
+      border: 1px solid #32363b;
+      border-left-width: 3px;
+      margin-bottom: 10px;
+      background-color: #202225;
+    }
+    .team-box:last-child {
+      margin-bottom: 0;
+    }
+    .team-box.on-clock {
+      border-color: #c8762d;
+      background-color: #26241f;
+    }
+
+    .team-box-header {
+      padding: 5px 8px;
+      background-color: #26292d;
+      border-bottom: 1px solid #32363b;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .team-box.on-clock .team-box-header {
+      background-color: #2f2b1e;
+    }
+
+    .team-roster-list {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+    }
+
+    .team-roster-list li {
+      padding: 4px 8px;
+      border-bottom: 1px solid #2a2d32;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px;
+      font-size: 12px;
+    }
+    .team-roster-list li:last-child {
+      border-bottom: none;
+    }
+
+    .roster-slot-empty {
+      color: #5c626a;
+    }
+
+    .pick-log-list {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+    }
+
+    .pick-log-list li {
+      padding: 5px 4px;
+      border-bottom: 1px solid #2e3237;
+      font-size: 12px;
+    }
+    .pick-log-list li:last-child {
+      border-bottom: none;
+    }
+
+    /* Flat Dark Modals */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background-color: rgba(0, 0, 0, 0.65);
+      z-index: 1000;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 12px;
+    }
+
+    #confirm-modal {
+      z-index: 1100;
+    }
+
+    .modal-dialog {
+      background-color: #202225;
+      border: 1px solid #434850;
+      border-radius: 2px;
+      width: 100%;
+      max-width: 440px;
+      max-height: 90vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .modal-dialog.wide {
+      max-width: 780px;
+    }
+
+    .modal-header {
+      background-color: #26292d;
+      border-bottom: 1px solid #32363b;
+      padding: 8px 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .modal-title {
+      margin: 0;
+      font-size: 13px;
+      font-weight: bold;
+      color: #ffffff;
+    }
+
+    .modal-close {
+      background: none;
+      border: none;
+      font-size: 16px;
+      line-height: 1;
+      color: #8f969e;
+      cursor: pointer;
+      padding: 0 4px;
+    }
+    .modal-close:hover {
+      color: #ffffff;
+    }
+
+    .modal-body {
+      padding: 12px;
+      overflow-y: auto;
+    }
+
+    .form-row {
+      margin-bottom: 10px;
+    }
+
+    .form-row label {
+      display: block;
+      font-weight: bold;
+      margin-bottom: 3px;
+      color: #d8dce0;
+    }
+
+    .form-grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .form-grid-4 {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+    }
+
+    @media (max-width: 600px) {
+      .form-grid-2, .form-grid-4 {
+        grid-template-columns: 1fr 1fr;
+      }
+    }
+
+    /* Admin Tabs */
+    .admin-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      background-color: #26292d;
+      border-bottom: 1px solid #32363b;
+      padding: 0 8px;
+    }
+
+    .admin-tab-btn {
+      background: none;
+      border: none;
+      border-bottom: 2px solid transparent;
+      padding: 8px 10px;
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: bold;
+      color: #8f969e;
+      cursor: pointer;
+    }
+    .admin-tab-btn:hover {
+      color: #d8dce0;
+    }
+    .admin-tab-btn.active {
+      color: #ffffff;
+      background-color: #383d45;
+      border-bottom-color: #c8762d;
+    }
+
+    .admin-list-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 6px 8px;
+      border: 1px solid #32363b;
+      margin-bottom: 6px;
+      background-color: #1c1e21;
+    }
+
+    .tools-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-top: 12px;
+    }
+    @media (max-width: 600px) {
+      .tools-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .tool-box {
+      border: 1px solid #32363b;
+      padding: 10px;
+      background-color: #1c1e21;
+    }
+    .tool-box h4 {
+      margin: 0 0 4px 0;
+      font-size: 12px;
+      color: #ffffff;
+    }
+    .tool-box p {
+      margin: 0 0 8px 0;
+      font-size: 11px;
+      color: #8f969e;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Top Navigation Bar -->
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="topbar-left">
+        <span class="site-title">tf2 6s draft</span>
+        <span class="turn-indicator" id="turn-indicator">on the clock: loading...</span>
+      </div>
+      <div class="topbar-right">
+        <span class="nav-status" id="sync-status"><span class="sync-dot"></span>sync: connecting...</span>
+        <span class="nav-status" id="role-status">spectator</span>
+        <button type="button" id="btn-open-admin" class="nav-link-btn hidden">admin panel</button>
+        <button type="button" id="btn-open-login" class="nav-link-btn">drafter login</button>
+        <button type="button" id="btn-logout" class="nav-link-btn hidden">logout</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Inline Status Banner -->
+  <div id="status-banner" class="status-banner hidden">
+    <div id="status-banner-inner" class="status-banner-inner info">
+      <span id="status-banner-text"></span>
+      <button type="button" id="btn-close-banner" class="modal-close" aria-label="Dismiss">&times;</button>
+    </div>
+  </div>
+
+  <!-- Main Content -->
+  <main class="container">
+    <!-- Left Column: Available Player Pool -->
+    <section class="main-col">
+      <div class="panel">
+        <div class="panel-header">
+          <h1 class="panel-title">Available Player Pool (<span id="pool-count">0</span>)</h1>
+          <div id="admin-quick-bar" class="hidden" style="display:flex; gap:6px; flex-wrap:wrap;">
+            <button type="button" id="btn-toolbar-load-samples" class="btn">load sample players</button>
+            <button type="button" id="btn-toolbar-clear-pool" class="btn btn-danger">clear pool</button>
+          </div>
+        </div>
+
+        <!-- Compact Filter Toolbar -->
+        <div class="toolbar">
+          <div class="toolbar-row">
+            <div class="class-btn-group" id="class-filter-bar">
+              <button type="button" class="btn btn-active" data-class="all">all</button>
+              <button type="button" class="btn" data-class="scout">scout</button>
+              <button type="button" class="btn" data-class="soldier">soldier</button>
+              <button type="button" class="btn" data-class="demoman">demoman</button>
+              <button type="button" class="btn" data-class="medic">medic</button>
+            </div>
+
+            <input type="text" id="search-input" placeholder="search rgl name or steamid..." style="width: 200px;" />
+          </div>
+
+          <div class="toolbar-row">
+            <div class="filter-controls">
+              <label class="checkbox-label">
+                <input type="checkbox" id="chk-main-only" />
+                <span>most played class only</span>
+              </label>
+            </div>
+            <span class="muted" id="sort-caption">sorted by highest main class hours</span>
+          </div>
+        </div>
+
+        <!-- Player Pool Table -->
+        <div class="table-wrap">
+          <table class="pool-table" id="pool-table">
+            <thead>
+              <tr>
+                <th>Player</th>
+                <th>Div</th>
+                <th>Main</th>
+                <th class="num sortable" data-sort="scout" id="th-scout">Scout</th>
+                <th class="num sortable" data-sort="soldier" id="th-soldier">Solly</th>
+                <th class="num sortable" data-sort="demoman" id="th-demoman">Demo</th>
+                <th class="num sortable" data-sort="medic" id="th-medic">Med</th>
+                <th>Links</th>
+                <th id="th-action" class="hidden">Action</th>
+              </tr>
+            </thead>
+            <tbody id="pool-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- Right Column: 6v6 Teams & Draft Log -->
+    <aside class="side-col">
+      <div class="panel">
+        <div class="side-tabs">
+          <button type="button" id="tab-rosters" class="side-tab-btn active">6v6 teams</button>
+          <button type="button" id="tab-log" class="side-tab-btn">draft log (<span id="log-count">0</span>)</button>
+        </div>
+        <div id="pane-rosters" class="side-body"></div>
+        <div id="pane-log" class="side-body hidden"></div>
+      </div>
+    </aside>
+  </main>
+
+  <!-- Drafter / Admin Login Modal -->
+  <div id="login-modal" class="modal-backdrop hidden">
+    <div class="modal-dialog">
+      <div class="modal-header">
+        <h2 class="modal-title">drafter / admin login</h2>
+        <button type="button" id="btn-close-login" class="modal-close" aria-label="Close">&times;</button>
+      </div>
+      <div class="modal-body">
+        <form id="login-form">
+          <div class="form-row">
+            <label for="input-access-key">Access Key</label>
+            <input type="text" id="input-access-key" class="mono" autocomplete="off" required style="width:100%; text-transform:uppercase;" />
+          </div>
+          <div id="login-error" class="hidden" style="color:#f08a8a; margin-bottom:8px;"></div>
+          <div style="display:flex; gap:6px;">
+            <button type="submit" class="btn btn-primary">sign in</button>
+            <button type="button" id="btn-cancel-login" class="btn">cancel</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- Admin Panel Modal -->
+  <div id="admin-modal" class="modal-backdrop hidden">
+    <div class="modal-dialog wide">
+      <div class="modal-header">
+        <h2 class="modal-title">admin panel</h2>
+        <button type="button" id="btn-close-admin" class="modal-close" aria-label="Close">&times;</button>
+      </div>
+      <div class="admin-tabs" id="admin-tabs-bar">
+        <button type="button" class="admin-tab-btn active" data-tab="add">add player</button>
+        <button type="button" class="admin-tab-btn" data-tab="bulk">bulk import</button>
+        <button type="button" class="admin-tab-btn" data-tab="manage">manage pool</button>
+        <button type="button" class="admin-tab-btn" data-tab="teams">teams &amp; draft</button>
+        <button type="button" class="admin-tab-btn" data-tab="sync">sync</button>
+      </div>
+      <div class="modal-body">
+
+        <!-- Tab 1: Add Player -->
+        <div id="admin-pane-add" class="admin-pane">
+          <form id="add-player-form">
+            <div class="form-row">
+              <label for="add-steamid">SteamID64 or RGL / trends.tf / Steam URL</label>
+              <div style="display:flex; gap:6px; flex-wrap:wrap;">
+                <input type="text" id="add-steamid" class="mono" required placeholder="76561198012345678 or paste profile URL" style="flex:1; min-width:200px;" />
+                <button type="button" id="btn-lookup-rgl" class="btn">fetch rgl name</button>
+                <a id="link-trends-helper" href="https://trends.tf" target="_blank" rel="noopener" class="btn" style="text-decoration:none;">trends.tf</a>
+              </div>
+              <div id="rgl-lookup-status" class="muted" style="font-size:11px; margin-top:3px;">Paste a full rgl.gg, trends.tf, or Steam URL to auto-extract the 17-digit SteamID64.</div>
+            </div>
+
+            <div class="form-grid-2">
+              <div class="form-row">
+                <label for="add-name">RGL Name</label>
+                <input type="text" id="add-name" required placeholder="e.g. b4nny" style="width:100%;" />
+              </div>
+              <div class="form-row">
+                <label for="add-div">Division</label>
+                <select id="add-div" style="width:100%;">
+                  <option value="Invite">Invite</option>
+                  <option value="Advanced">Advanced</option>
+                  <option value="Main" selected>Main</option>
+                  <option value="Intermediate">Intermediate</option>
+                  <option value="Amateur">Amateur</option>
+                  <option value="Newcomer">Newcomer</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="form-row">
+              <label>trends.tf Class Hours</label>
+              <div class="form-grid-4">
+                <div>
+                  <span class="muted" style="font-size:11px;">Scout</span>
+                  <input type="number" id="add-hrs-scout" class="mono" min="0" value="0" style="width:100%;" />
+                </div>
+                <div>
+                  <span class="muted" style="font-size:11px;">Soldier</span>
+                  <input type="number" id="add-hrs-soldier" class="mono" min="0" value="0" style="width:100%;" />
+                </div>
+                <div>
+                  <span class="muted" style="font-size:11px;">Demo</span>
+                  <input type="number" id="add-hrs-demoman" class="mono" min="0" value="0" style="width:100%;" />
+                </div>
+                <div>
+                  <span class="muted" style="font-size:11px;">Medic</span>
+                  <input type="number" id="add-hrs-medic" class="mono" min="0" value="0" style="width:100%;" />
+                </div>
+              </div>
+            </div>
+
+            <button type="submit" class="btn btn-primary">add player</button>
+          </form>
+        </div>
+
+        <!-- Tab 2: Bulk Import -->
+        <div id="admin-pane-bulk" class="admin-pane hidden">
+          <div class="form-row">
+            <label for="bulk-input">CSV or JSON Player List</label>
+            <div class="muted" style="font-size:11px; margin-bottom:4px;">
+              CSV format: <span class="mono">name,steamid,div,scout,soldier,demo,medic</span> (one per line) or paste a JSON array.
+            </div>
+            <textarea id="bulk-input" class="mono" rows="7" style="width:100%;" placeholder="jayhyunpae,76561198065432101,Invite,1940,310,95,40&#10;blaze,76561198065432109,Invite,240,2150,180,45"></textarea>
+          </div>
+          <div style="display:flex; gap:8px; flex-wrap:wrap;">
+            <button type="button" id="btn-bulk-import" class="btn btn-primary">import players</button>
+            <button type="button" id="btn-bulk-load-samples" class="btn">load 24 sample players</button>
+          </div>
+        </div>
+
+        <!-- Tab 3: Manage Pool -->
+        <div id="admin-pane-manage" class="admin-pane hidden">
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px; flex-wrap:wrap; gap:8px;">
+            <strong>All Players in Pool (<span id="manage-pool-count">0</span>)</strong>
+            <button type="button" id="btn-manage-clear-pool" class="btn btn-danger">clear entire pool</button>
+          </div>
+          <div id="admin-manage-list" style="max-height:340px; overflow-y:auto;"></div>
+        </div>
+
+        <!-- Tab 4: Teams & Draft -->
+        <div id="admin-pane-teams" class="admin-pane hidden">
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px; flex-wrap:wrap; gap:8px;">
+            <strong>Configured Teams</strong>
+            <label class="checkbox-label">
+              <input type="checkbox" id="chk-snake-draft" checked />
+              <span>snake draft order (unchecked = linear)</span>
+            </label>
+          </div>
+
+          <div id="admin-teams-list"></div>
+
+          <div style="margin-top:12px; padding-top:10px; border-top:1px solid #32363b;">
+            <strong style="display:block; margin-bottom:6px;">Add Team</strong>
+            <form id="add-team-form" style="display:flex; flex-wrap:wrap; gap:6px;">
+              <input type="text" id="new-team-name" required placeholder="Team Name" style="flex:1; min-width:120px;" />
+              <input type="text" id="new-team-captain" required placeholder="Captain" style="flex:1; min-width:110px;" />
+              <input type="text" id="new-team-key" class="mono" required placeholder="KEY-PRP-05" style="flex:1; min-width:120px; text-transform:uppercase;" />
+              <button type="submit" class="btn btn-primary">add team</button>
+            </form>
+          </div>
+
+          <div class="tools-grid">
+            <div class="tool-box">
+              <h4>Undo Last Pick</h4>
+              <p>Returns the most recently drafted player to the pool and rewinds the turn.</p>
+              <button type="button" id="btn-tool-undo" class="btn">undo last pick</button>
+            </div>
+            <div class="tool-box">
+              <h4>Reset Draft</h4>
+              <p>Clears all team rosters and returns drafted players to the pool.</p>
+              <button type="button" id="btn-tool-reset" class="btn btn-danger">reset draft</button>
+            </div>
+            <div class="tool-box" style="grid-column: 1 / -1;">
+              <h4>Copy Draft Summary</h4>
+              <p>Copies plain-text 6v6 team rosters with RGL profile links to your clipboard.</p>
+              <button type="button" id="btn-tool-copy" class="btn">copy draft summary</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Tab 5: Real-Time Sync Status & Self-Hosted Config -->
+        <div id="admin-pane-sync" class="admin-pane hidden">
+          <div class="tool-box" style="margin-bottom:10px;">
+            <h4>Live Sync Status</h4>
+            <p style="margin-bottom:4px;">Mode: <strong id="sync-detail-mode" style="color:#ffffff;">connecting...</strong></p>
+            <p style="margin-bottom:0;">Room Path: <span id="sync-detail-path" class="mono" style="color:#d8dce0;">—</span></p>
+          </div>
+
+          <div class="tool-box">
+            <h4>Self-Hosted Cloud Config (Optional)</h4>
+            <p>Only needed if you download and host this file outside this preview environment. Paste your web app JSON config below to connect this session to a shared room.</p>
+            <form id="custom-sync-form">
+              <div class="form-row">
+                <label for="custom-firebase-json">Web Config JSON</label>
+                <textarea id="custom-firebase-json" class="mono" rows="5" style="width:100%;" placeholder='{"apiKey":"...","authDomain":"...","projectId":"...","appId":"..."}'></textarea>
+              </div>
+              <div style="display:flex; gap:6px; flex-wrap:wrap;">
+                <button type="submit" class="btn btn-primary">connect room</button>
+              </div>
+            </form>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+  <!-- Flat In-App Confirmation Modal -->
+  <div id="confirm-modal" class="modal-backdrop hidden">
+    <div class="modal-dialog" style="max-width:380px;">
+      <div class="modal-header">
+        <h2 class="modal-title" id="confirm-title">confirm</h2>
+        <button type="button" id="btn-close-confirm" class="modal-close" aria-label="Close">&times;</button>
+      </div>
+      <div class="modal-body">
+        <p id="confirm-message" style="margin:0 0 12px 0;"></p>
+        <div style="display:flex; justify-content:flex-end; gap:6px;">
+          <button type="button" id="btn-confirm-cancel" class="btn">cancel</button>
+          <button type="button" id="btn-confirm-ok" class="btn btn-danger">confirm</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      "use strict";
+
+      // ============================================================
+      // 1. CONSTANTS & DEFAULT DATA
+      // ============================================================
+      const ADMIN_KEY = "ADMIN-TF2-6S";
+      const CORE_CLASSES = ["scout", "soldier", "demoman", "medic"];
+
+      const CLASS_LABELS = {
+        scout: "Scout",
+        soldier: "Soldier",
+        demoman: "Demo",
+        medic: "Medic"
+      };
+
+      const CLASS_SHORT_HEADERS = {
+        scout: "Scout",
+        soldier: "Solly",
+        demoman: "Demo",
+        medic: "Med"
+      };
+
+      const DIV_SHORT = {
+        Invite: { label: "Invite", cls: "div-invite" },
+        Advanced: { label: "Adv", cls: "div-advanced" },
+        Main: { label: "Main", cls: "div-main" },
+        Intermediate: { label: "IM", cls: "div-intermediate" },
+        Amateur: { label: "AM", cls: "div-amateur" },
+        Newcomer: { label: "NC", cls: "div-newcomer" }
+      };
+
+      function getDefaultTeams() {
+        return [
+          { id: "team-red", name: "Team RED", captain: "b4nny", key: "KEY-RED-01", color: "#c94a4a", roster: [] },
+          { id: "team-blu", name: "Team BLU", captain: "habib", key: "KEY-BLU-02", color: "#5c92b8", roster: [] },
+          { id: "team-grn", name: "Team GRN", captain: "arekk", key: "KEY-GRN-03", color: "#529466", roster: [] },
+          { id: "team-ylw", name: "Team YLW", captain: "nursey", key: "KEY-YLW-04", color: "#c99a2e", roster: [] }
+        ];
+      }
+
+      function getEmptyDraftState() {
+        return {
+          snakeDraft: true,
+          currentPickIndex: 0,
+          teams: getDefaultTeams(),
+          draftLog: [],
+          players: [],
+          updatedAt: Date.now(),
+          lastEvent: null
+        };
+      }
+
+      function getSamplePlayers() {
+        return [
+          { id: "p1", name: "jayhyunpae", steamId64: "76561198065432101", division: "Invite", hours: { scout: 1940, soldier: 310, demoman: 95, medic: 40 }, draftedBy: null },
+          { id: "p2", name: "botmode", steamId64: "76561198065432102", division: "Invite", hours: { scout: 1720, soldier: 420, demoman: 110, medic: 65 }, draftedBy: null },
+          { id: "p3", name: "logan", steamId64: "76561198065432103", division: "Invite", hours: { scout: 1580, soldier: 290, demoman: 80, medic: 30 }, draftedBy: null },
+          { id: "p4", name: "marmaloo", steamId64: "76561198065432104", division: "Advanced", hours: { scout: 1340, soldier: 210, demoman: 60, medic: 55 }, draftedBy: null },
+          { id: "p5", name: "kobe", steamId64: "76561198065432105", division: "Advanced", hours: { scout: 1190, soldier: 340, demoman: 130, medic: 20 }, draftedBy: null },
+          { id: "p6", name: "vortex", steamId64: "76561198065432106", division: "Main", hours: { scout: 860, soldier: 190, demoman: 45, medic: 35 }, draftedBy: null },
+          { id: "p7", name: "zippy", steamId64: "76561198065432107", division: "Main", hours: { scout: 740, soldier: 120, demoman: 50, medic: 80 }, draftedBy: null },
+          { id: "p8", name: "dasher", steamId64: "76561198065432108", division: "Intermediate", hours: { scout: 520, soldier: 140, demoman: 30, medic: 25 }, draftedBy: null },
+          { id: "p9", name: "blaze", steamId64: "76561198065432109", division: "Invite", hours: { scout: 240, soldier: 2150, demoman: 180, medic: 45 }, draftedBy: null },
+          { id: "p10", name: "yomps", steamId64: "76561198065432110", division: "Invite", hours: { scout: 310, soldier: 1890, demoman: 220, medic: 30 }, draftedBy: null },
+          { id: "p11", name: "muma", steamId64: "76561198065432111", division: "Invite", hours: { scout: 190, soldier: 1640, demoman: 540, medic: 50 }, draftedBy: null },
+          { id: "p12", name: "ash", steamId64: "76561198065432112", division: "Advanced", hours: { scout: 260, soldier: 1410, demoman: 170, medic: 40 }, draftedBy: null },
+          { id: "p13", name: "rockets", steamId64: "76561198065432113", division: "Advanced", hours: { scout: 180, soldier: 1250, demoman: 140, medic: 60 }, draftedBy: null },
+          { id: "p14", name: "gunboats", steamId64: "76561198065432114", division: "Main", hours: { scout: 140, soldier: 980, demoman: 210, medic: 35 }, draftedBy: null },
+          { id: "p15", name: "sync", steamId64: "76561198065432115", division: "Main", hours: { scout: 220, soldier: 810, demoman: 95, medic: 20 }, draftedBy: null },
+          { id: "p16", name: "bomber", steamId64: "76561198065432116", division: "Intermediate", hours: { scout: 95, soldier: 610, demoman: 150, medic: 15 }, draftedBy: null },
+          { id: "p17", name: "bdonski", steamId64: "76561198065432117", division: "Invite", hours: { scout: 160, soldier: 320, demoman: 2080, medic: 70 }, draftedBy: null },
+          { id: "p18", name: "laz", steamId64: "76561198065432118", division: "Invite", hours: { scout: 120, soldier: 290, demoman: 1760, medic: 45 }, draftedBy: null },
+          { id: "p19", name: "pipes", steamId64: "76561198065432119", division: "Advanced", hours: { scout: 110, soldier: 250, demoman: 1320, medic: 30 }, draftedBy: null },
+          { id: "p20", name: "stickytrap", steamId64: "76561198065432120", division: "Main", hours: { scout: 85, soldier: 190, demoman: 940, medic: 55 }, draftedBy: null },
+          { id: "p21", name: "shade", steamId64: "76561198065432121", division: "Invite", hours: { scout: 130, soldier: 150, demoman: 90, medic: 2240 }, draftedBy: null },
+          { id: "p22", name: "marmaduke", steamId64: "76561198065432122", division: "Advanced", hours: { scout: 95, soldier: 140, demoman: 65, medic: 1540 }, draftedBy: null },
+          { id: "p23", name: "kritz", steamId64: "76561198065432123", division: "Main", hours: { scout: 110, soldier: 120, demoman: 80, medic: 1090 }, draftedBy: null },
+          { id: "p24", name: "ubercount", steamId64: "76561198065432124", division: "Intermediate", hours: { scout: 75, soldier: 90, demoman: 40, medic: 680 }, draftedBy: null }
+        ];
+      }
+
+      // ============================================================
+      // 2. STATE
+      // ============================================================
+      let currentUser = null;
+      let firestoreDb = null;
+      let draftDocRef = null;
+      let firestoreRunTransaction = null;
+      let firestoreUnsubscribe = null;
+      let currentRoomPath = "local (in-memory)";
+      let lastSeenEventId = null;
+      let draftState = getEmptyDraftState();
+      let pendingConfirmFn = null;
+      let bannerTimer = null;
+      let appInitialized = false;
+
+      const uiState = {
+        role: "spectator", // "spectator" | "drafter" | "admin"
+        teamId: null,
+        selectedClass: "all",
+        mainOnly: false,
+        search: ""
+      };
+
+      // ============================================================
+      // 3. UTILITIES
+      // ============================================================
+      const $ = (id) => document.getElementById(id);
+
+      const bind = (id, ev, fn) => {
+        const el = document.getElementById(id);
+        if (el) el.addEventListener(ev, fn);
+      };
+
+      function clone(obj) {
+        return JSON.parse(JSON.stringify(obj));
+      }
+
+      function esc(str) {
+        return String(str ?? "")
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;")
+          .replace(/'/g, "&#39;");
+      }
+
+      function extractSteamId64(input) {
+        const m = String(input || "").match(/7656\d{13}/);
+        return m ? m[0] : String(input || "").trim();
+      }
+
+      function getDivTagHtml(division) {
+        const info = DIV_SHORT[division] || { label: division || "Main", cls: "div-main" };
+        return `<span class="div-tag ${info.cls}">${esc(info.label)}</span>`;
+      }
+
+      function getPrimaryClass(hours = {}) {
+        let best = "scout";
+        let max = -1;
+        for (const k of CORE_CLASSES) {
+          const v = Number(hours[k]) || 0;
+          if (v > max) {
+            max = v;
+            best = k;
+          }
+        }
+        return { id: best, hrs: Math.max(0, max) };
+      }
+
+      function normalizeDraftState(raw) {
+        const base = getEmptyDraftState();
+        if (!raw || typeof raw !== "object") return base;
+        const teams = Array.isArray(raw.teams) && raw.teams.length > 0 ? raw.teams : base.teams;
+        return {
+          snakeDraft: typeof raw.snakeDraft === "boolean" ? raw.snakeDraft : base.snakeDraft,
+          currentPickIndex: Number.isFinite(Number(raw.currentPickIndex)) ? Number(raw.currentPickIndex) : 0,
+          teams,
+          draftLog: Array.isArray(raw.draftLog) ? raw.draftLog : [],
+          players: Array.isArray(raw.players) ? raw.players : [],
+          updatedAt: Number.isFinite(Number(raw.updatedAt)) ? Number(raw.updatedAt) : Date.now(),
+          lastEvent: raw.lastEvent && typeof raw.lastEvent === "object" ? raw.lastEvent : null
+        };
+      }
+
+      function getCurrentTurn(state = draftState) {
+        const teams = state.teams || [];
+        if (!teams.length) return null;
+        const idx = state.currentPickIndex || 0;
+        const round = Math.floor(idx / teams.length) + 1;
+        const pos = idx % teams.length;
+        const teamIdx = (state.snakeDraft && round % 2 === 0)
+          ? (teams.length - 1 - pos)
+          : pos;
+        return {
+          team: teams[teamIdx],
+          round,
+          pick: idx + 1
+        };
+      }
+
+      function createEventMeta(type, message) {
+        return {
+          id: "evt-" + Date.now() + "-" + Math.random().toString(36).slice(2, 8),
+          type,
+          message,
+          at: Date.now()
+        };
+      }
+
+      function showBanner(msg, type = "info") {
+        const wrap = $("status-banner");
+        const inner = $("status-banner-inner");
+        const text = $("status-banner-text");
+        if (!wrap || !inner || !text) return;
+        text.textContent = msg;
+        inner.className = "status-banner-inner " + type;
+        wrap.classList.remove("hidden");
+        if (bannerTimer) clearTimeout(bannerTimer);
+        bannerTimer = setTimeout(() => wrap.classList.add("hidden"), 4500);
+      }
+
+      function copyText(text, successMsg) {
+        const ta = document.createElement("textarea");
+        ta.value = text;
+        ta.style.position = "fixed";
+        ta.style.opacity = "0";
+        document.body.appendChild(ta);
+        ta.select();
+        try {
+          document.execCommand("copy");
+          showBanner(successMsg || "Copied to clipboard.", "success");
+        } catch {
+          showBanner("Could not copy to clipboard.", "error");
+        }
+        document.body.removeChild(ta);
+      }
+
+      function openConfirm(title, message, onConfirm) {
+        const titleEl = $("confirm-title");
+        const msgEl = $("confirm-message");
+        const modalEl = $("confirm-modal");
+        if (titleEl) titleEl.textContent = title;
+        if (msgEl) msgEl.textContent = message;
+        pendingConfirmFn = onConfirm;
+        if (modalEl) modalEl.classList.remove("hidden");
+      }
+
+      function closeConfirm() {
+        pendingConfirmFn = null;
+        const modalEl = $("confirm-modal");
+        if (modalEl) modalEl.classList.add("hidden");
+      }
+
+      function setSyncStatus(mode, roomPath = null) {
+        if (roomPath !== null) currentRoomPath = roomPath;
+
+        const syncEl = $("sync-status");
+        if (syncEl) {
+          syncEl.classList.remove("sync-live", "sync-local");
+          if (mode === "live") {
+            syncEl.classList.add("sync-live");
+            syncEl.innerHTML = `<span class="sync-dot"></span>sync: live`;
+          } else if (mode === "local") {
+            syncEl.classList.add("sync-local");
+            syncEl.innerHTML = `<span class="sync-dot"></span>sync: local only`;
+          } else {
+            syncEl.innerHTML = `<span class="sync-dot"></span>sync: connecting...`;
+          }
+        }
+
+        const detailMode = $("sync-detail-mode");
+        const detailPath = $("sync-detail-path");
+        if (detailMode) {
+          detailMode.textContent = mode === "live"
+            ? "Live (real-time multi-user sync active)"
+            : mode === "local"
+              ? "Local only (changes stay on this device)"
+              : "Connecting...";
+        }
+        if (detailPath) {
+          detailPath.textContent = currentRoomPath;
+        }
+      }
+
+      // ============================================================
+      // 4. STORAGE (DYNAMIC FIRESTORE TRANSACTIONS + REAL-TIME SYNC)
+      // ============================================================
+      async function mutateDraftState(updaterFn) {
+        if (firestoreDb && draftDocRef && currentUser && typeof firestoreRunTransaction === "function") {
+          try {
+            let txOutcome = { ok: true, message: "", type: "info", state: null };
+            await firestoreRunTransaction(firestoreDb, async (transaction) => {
+              const snap = await transaction.get(draftDocRef);
+              const current = snap.exists() ? normalizeDraftState(snap.data()) : getEmptyDraftState();
+              const result = updaterFn(clone(current));
+              if (!result || result.ok === false) {
+                txOutcome = result || { ok: false, message: "Action cancelled.", type: "error" };
+                return;
+              }
+              const nextState = normalizeDraftState(result.state);
+              nextState.updatedAt = Date.now();
+              if (result.event) {
+                nextState.lastEvent = result.event;
+                lastSeenEventId = result.event.id;
+              }
+              transaction.set(draftDocRef, nextState);
+              txOutcome = { ok: true, message: result.message || "", type: result.type || "success", state: nextState };
+            });
+
+            if (!txOutcome.ok) {
+              if (txOutcome.message) showBanner(txOutcome.message, txOutcome.type || "error");
+              return false;
+            }
+            if (txOutcome.state) {
+              draftState = txOutcome.state;
+              renderAll();
+            }
+            if (txOutcome.message) showBanner(txOutcome.message, txOutcome.type || "success");
+            return true;
+          } catch (err) {
+            console.error("Firestore transaction error:", err);
+            showBanner("Sync error: could not commit change to live room.", "error");
+            return false;
+          }
+        }
+
+        // Local-only fallback when Firestore is unavailable
+        const result = updaterFn(clone(draftState));
+        if (!result || result.ok === false) {
+          if (result && result.message) showBanner(result.message, result.type || "error");
+          return false;
+        }
+        const nextState = normalizeDraftState(result.state);
+        nextState.updatedAt = Date.now();
+        if (result.event) {
+          nextState.lastEvent = result.event;
+          lastSeenEventId = result.event.id;
+        }
+        draftState = nextState;
+        renderAll();
+        if (result.message) showBanner(result.message, result.type || "success");
+        return true;
+      }
+
+      const EMBEDDED_FIREBASE_CONFIG = {
+        apiKey: "AIzaSyCDWgrlyhPJTXhu2vVhGLybyOt-aWfxVTE",
+        authDomain: "fromula6-draftcup.firebaseapp.com",
+        projectId: "fromula6-draftcup",
+        appId: "1:593845483128:web:957247991c190d4fab9f8d"
+      };
+
+      async function initFirebase(customConfig = null) {
+        setSyncStatus("connecting", "initializing...");
+        try {
+          let config = customConfig;
+          if (!config) {
+            if (typeof __firebase_config !== "undefined" && __firebase_config) {
+              config = typeof __firebase_config === "string" ? JSON.parse(__firebase_config) : __firebase_config;
+            } else {
+              config = EMBEDDED_FIREBASE_CONFIG;
+            }
+          }
+
+          if (!config || !config.apiKey || !config.projectId) {
+            setSyncStatus("local", "local (in-memory)");
+            return;
+          }
+
+          const [appMod, authMod, fsMod] = await Promise.all([
+            import("https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js"),
+            import("https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js"),
+            import("https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js")
+          ]);
+
+          const appId = typeof __app_id !== "undefined" && __app_id ? __app_id : (config.appId || "tf2-6v6-draft");
+          const app = customConfig
+            ? appMod.initializeApp(config, "custom-draft-" + Date.now())
+            : (appMod.getApps().length ? appMod.getApp() : appMod.initializeApp(config));
+
+          const auth = authMod.getAuth(app);
+          const db = fsMod.getFirestore(app);
+
+          if (!customConfig && typeof __initial_auth_token !== "undefined" && __initial_auth_token) {
+            const cred = await authMod.signInWithCustomToken(auth, __initial_auth_token);
+            currentUser = cred.user;
+          } else {
+            const cred = await authMod.signInAnonymously(auth);
+            currentUser = cred.user;
+          }
+
+          if (!currentUser) {
+            setSyncStatus("local", "local (in-memory)");
+            return;
+          }
+
+          if (typeof firestoreUnsubscribe === "function") {
+            firestoreUnsubscribe();
+            firestoreUnsubscribe = null;
+          }
+
+          firestoreDb = db;
+          firestoreRunTransaction = fsMod.runTransaction;
+          draftDocRef = fsMod.doc(db, "artifacts", appId, "public", "data", "draftRooms", "main");
+          const roomPath = `artifacts/${appId}/public/data/draftRooms/main`;
+
+          // Safely seed the shared room ONLY if it does not exist yet
+          await fsMod.runTransaction(db, async (transaction) => {
+            const snap = await transaction.get(draftDocRef);
+            if (!snap.exists()) {
+              transaction.set(draftDocRef, getEmptyDraftState());
+            }
+          });
+
+          let initialSnapHandled = false;
+          firestoreUnsubscribe = fsMod.onSnapshot(
+            draftDocRef,
+            (docSnap) => {
+              if (!docSnap.exists()) return;
+              const incoming = normalizeDraftState(docSnap.data());
+
+              // Drop drafter back to spectator if their team was removed remotely
+              if (uiState.role === "drafter" && uiState.teamId) {
+                const stillExists = (incoming.teams || []).some(t => t.id === uiState.teamId);
+                if (!stillExists) {
+                  uiState.role = "spectator";
+                  uiState.teamId = null;
+                  showBanner("Your team was removed by an admin. Returned to spectator mode.", "info");
+                }
+              }
+
+              // Show live banner for remote pick events
+              if (incoming.lastEvent && incoming.lastEvent.id) {
+                if (!initialSnapHandled) {
+                  lastSeenEventId = incoming.lastEvent.id;
+                } else if (incoming.lastEvent.id !== lastSeenEventId) {
+                  lastSeenEventId = incoming.lastEvent.id;
+                  if (incoming.lastEvent.type === "pick" && incoming.lastEvent.message) {
+                    showBanner(incoming.lastEvent.message, "info");
+                  }
+                }
+              }
+
+              initialSnapHandled = true;
+              draftState = incoming;
+              setSyncStatus("live", roomPath);
+              renderAll();
+            },
+            (err) => {
+              console.error("Firestore snapshot error:", err);
+              setSyncStatus("local", "offline / local fallback");
+            }
+          );
+        } catch (err) {
+          console.error("Firebase init failed (using local mode):", err);
+          setSyncStatus("local", "local (in-memory)");
+        }
+      }
+
+      // ============================================================
+      // 5. DRAFT ACTIONS (TRANSACTION-SAFE)
+      // ============================================================
+      async function draftPlayer(playerId) {
+        await mutateDraftState((state) => {
+          const turn = getCurrentTurn(state);
+          if (!turn || !turn.team) {
+            return { ok: false, message: "No teams configured.", type: "error" };
+          }
+
+          const canDraft = uiState.role === "admin" || (uiState.role === "drafter" && uiState.teamId === turn.team.id);
+          if (!canDraft) {
+            return { ok: false, message: "It is not your team's turn to draft.", type: "error" };
+          }
+
+          const player = state.players.find(p => p.id === playerId);
+          const team = state.teams.find(t => t.id === turn.team.id);
+          if (!player) {
+            return { ok: false, message: "Player is no longer in the pool.", type: "error" };
+          }
+          if (player.draftedBy) {
+            return { ok: false, message: `${player.name} was already drafted.`, type: "error" };
+          }
+          if (!team) {
+            return { ok: false, message: "Active team not found.", type: "error" };
+          }
+          if ((team.roster || []).length >= 5) {
+            return { ok: false, message: `${team.name} already has 5 players.`, type: "error" };
+          }
+
+          player.draftedBy = team.id;
+          team.roster = team.roster || [];
+          team.roster.push(player.id);
+
+          const prim = getPrimaryClass(player.hours);
+          state.draftLog = state.draftLog || [];
+          state.draftLog.push({
+            pick: turn.pick,
+            round: turn.round,
+            teamId: team.id,
+            teamName: team.name,
+            teamColor: team.color,
+            playerId: player.id,
+            playerName: player.name,
+            primaryClass: CLASS_LABELS[prim.id] || prim.id
+          });
+          state.currentPickIndex = (state.currentPickIndex || 0) + 1;
+
+          const pickMsg = `${team.name} drafted ${player.name} (Rd ${turn.round}, Pick ${turn.pick})`;
+          return {
+            ok: true,
+            state,
+            message: pickMsg,
+            type: "success",
+            event: createEventMeta("pick", pickMsg)
+          };
+        });
+      }
+
+      async function removePlayer(playerId) {
+        if (uiState.role !== "admin") return;
+        await mutateDraftState((state) => {
+          const target = state.players.find(p => p.id === playerId);
+          if (!target) return { ok: false };
+
+          state.players = state.players.filter(p => p.id !== playerId);
+          state.teams.forEach(t => {
+            t.roster = (t.roster || []).filter(id => id !== playerId);
+          });
+          state.draftLog = (state.draftLog || []).filter(e => e.playerId !== playerId);
+
+          return {
+            ok: true,
+            state,
+            message: `Removed ${target.name} from pool.`,
+            type: "info",
+            event: createEventMeta("pool", `Removed ${target.name}`)
+          };
+        });
+      }
+
+      async function undoLastPick() {
+        if (uiState.role !== "admin") return;
+        await mutateDraftState((state) => {
+          if (!state.draftLog || !state.draftLog.length) {
+            return { ok: false, message: "No picks to undo.", type: "info" };
+          }
+          const last = state.draftLog.pop();
+          const player = state.players.find(p => p.id === last.playerId);
+          const team = state.teams.find(t => t.id === last.teamId);
+          if (player) player.draftedBy = null;
+          if (team) team.roster = (team.roster || []).filter(id => id !== last.playerId);
+          state.currentPickIndex = Math.max(0, (state.currentPickIndex || 1) - 1);
+
+          return {
+            ok: true,
+            state,
+            message: `Undid pick #${last.pick} (${last.playerName}).`,
+            type: "info",
+            event: createEventMeta("undo", `Undid pick #${last.pick}`)
+          };
+        });
+      }
+
+      function requestClearPool() {
+        if (uiState.role !== "admin") return;
+        openConfirm(
+          "clear player pool",
+          "Remove all players from the pool and clear all team rosters?",
+          async () => {
+            await mutateDraftState((state) => {
+              state.players = [];
+              state.draftLog = [];
+              state.currentPickIndex = 0;
+              state.teams.forEach(t => { t.roster = []; });
+              return {
+                ok: true,
+                state,
+                message: "Player pool cleared.",
+                type: "info",
+                event: createEventMeta("pool", "Pool cleared")
+              };
+            });
+          }
+        );
+      }
+
+      function requestResetDraft() {
+        if (uiState.role !== "admin") return;
+        openConfirm(
+          "reset draft",
+          "Clear all team rosters and return every drafted player to the pool?",
+          async () => {
+            await mutateDraftState((state) => {
+              state.draftLog = [];
+              state.currentPickIndex = 0;
+              state.teams.forEach(t => { t.roster = []; });
+              state.players.forEach(p => { p.draftedBy = null; });
+              return {
+                ok: true,
+                state,
+                message: "Draft reset. All players returned to pool.",
+                type: "info",
+                event: createEventMeta("reset", "Draft reset")
+              };
+            });
+          }
+        );
+      }
+
+      async function loadSamplePlayers() {
+        if (uiState.role !== "admin") return;
+        await mutateDraftState((state) => {
+          state.players = getSamplePlayers();
+          state.draftLog = [];
+          state.currentPickIndex = 0;
+          state.teams.forEach(t => { t.roster = []; });
+          return {
+            ok: true,
+            state,
+            message: "Loaded 24 sample players.",
+            type: "success",
+            event: createEventMeta("pool", "Loaded 24 sample players")
+          };
+        });
+      }
+
+      // ============================================================
+      // 6. RENDERING
+      // ============================================================
+      function renderAll() {
+        renderTopbar();
+        renderClassButtonsAndHeaders();
+        renderPoolTable();
+        renderSidebar();
+        const adminModal = $("admin-modal");
+        if (adminModal && !adminModal.classList.contains("hidden")) {
+          renderAdminTeams();
+          renderAdminManagePool();
+        }
+      }
+
+      function renderTopbar() {
+        const turnEl = $("turn-indicator");
+        const turn = getCurrentTurn();
+        if (turnEl) {
+          if (turn && turn.team) {
+            turnEl.innerHTML = `on the clock: <span class="team-sq" style="background:${turn.team.color}"></span><strong>${esc(turn.team.name)}</strong> (rd ${turn.round}, pick ${turn.pick})`;
+          } else {
+            turnEl.textContent = "on the clock: none";
+          }
+        }
+
+        const roleEl = $("role-status");
+        const btnAdmin = $("btn-open-admin");
+        const btnLogin = $("btn-open-login");
+        const btnLogout = $("btn-logout");
+        const quickBar = $("admin-quick-bar");
+
+        if (uiState.role === "admin") {
+          if (roleEl) roleEl.textContent = "admin";
+          if (btnAdmin) btnAdmin.classList.remove("hidden");
+          if (btnLogin) btnLogin.textContent = "switch key";
+          if (btnLogout) btnLogout.classList.remove("hidden");
+          if (quickBar) quickBar.classList.remove("hidden");
+        } else if (uiState.role === "drafter") {
+          const myTeam = (draftState.teams || []).find(t => t.id === uiState.teamId);
+          if (roleEl) roleEl.textContent = `drafter: ${myTeam ? myTeam.name : "team"}`;
+          if (btnAdmin) btnAdmin.classList.add("hidden");
+          if (btnLogin) btnLogin.textContent = "switch key";
+          if (btnLogout) btnLogout.classList.remove("hidden");
+          if (quickBar) quickBar.classList.add("hidden");
+        } else {
+          if (roleEl) roleEl.textContent = "spectator";
+          if (btnAdmin) btnAdmin.classList.add("hidden");
+          if (btnLogin) btnLogin.textContent = "drafter login";
+          if (btnLogout) btnLogout.classList.add("hidden");
+          if (quickBar) quickBar.classList.add("hidden");
+        }
+      }
+
+      function renderClassButtonsAndHeaders() {
+        document.querySelectorAll("#class-filter-bar button").forEach(btn => {
+          btn.classList.toggle("btn-active", btn.dataset.class === uiState.selectedClass);
+        });
+
+        CORE_CLASSES.forEach(k => {
+          const th = $("th-" + k);
+          if (!th) return;
+          const isSorted = uiState.selectedClass === k;
+          th.textContent = CLASS_SHORT_HEADERS[k] + (isSorted ? " ▼" : "");
+          th.classList.toggle("col-sorted", isSorted);
+        });
+
+        const caption = $("sort-caption");
+        if (caption) {
+          if (uiState.selectedClass === "all") {
+            caption.textContent = "sorted by highest main class hours";
+          } else {
+            caption.textContent = `sorted by ${CLASS_LABELS[uiState.selectedClass] || uiState.selectedClass} hours (trends.tf)`;
+          }
+        }
+      }
+
+      function renderPoolTable() {
+        const tbody = $("pool-tbody");
+        const countEl = $("pool-count");
+        const thAction = $("th-action");
+        if (!tbody) return;
+
+        const showActionCol = uiState.role === "admin" || uiState.role === "drafter";
+        if (thAction) thAction.classList.toggle("hidden", !showActionCol);
+        const colSpan = showActionCol ? 9 : 8;
+
+        const turn = getCurrentTurn();
+        const canDraftNow = uiState.role === "admin" || (uiState.role === "drafter" && turn && turn.team && turn.team.id === uiState.teamId);
+
+        const available = (draftState.players || []).filter(p => !p.draftedBy);
+        let list = [...available];
+
+        if (uiState.search.trim()) {
+          const q = uiState.search.trim().toLowerCase();
+          list = list.filter(p =>
+            (p.name || "").toLowerCase().includes(q) ||
+            (p.steamId64 || "").includes(q)
+          );
+        }
+
+        if (uiState.selectedClass !== "all" && uiState.mainOnly) {
+          list = list.filter(p => getPrimaryClass(p.hours).id === uiState.selectedClass);
+        }
+
+        if (uiState.selectedClass !== "all") {
+          list.sort((a, b) => (Number(b.hours?.[uiState.selectedClass]) || 0) - (Number(a.hours?.[uiState.selectedClass]) || 0));
+        } else {
+          list.sort((a, b) => getPrimaryClass(b.hours).hrs - getPrimaryClass(a.hours).hrs);
+        }
+
+        if (countEl) countEl.textContent = list.length;
+
+        if (list.length === 0) {
+          const msg = available.length === 0
+            ? "No players in pool. An admin can log in to add players or load 24 sample players."
+            : "No players match the current filters.";
+          tbody.innerHTML = `<tr class="empty-row"><td colspan="${colSpan}">${msg}</td></tr>`;
+          return;
+        }
+
+        tbody.innerHTML = list.map(p => {
+          const prim = getPrimaryClass(p.hours);
+          const rglUrl = `https://rgl.gg/Public/PlayerProfile?p=${encodeURIComponent(p.steamId64)}`;
+          const trendsUrl = `https://trends.tf/player/${encodeURIComponent(p.steamId64)}/`;
+
+          const hrsCells = CORE_CLASSES.map(k => {
+            const val = Number(p.hours?.[k]) || 0;
+            const isSorted = uiState.selectedClass === k;
+            const isMain = prim.id === k && val > 0;
+            return `<td class="num mono ${isSorted ? "col-sorted" : ""} ${!isSorted && isMain ? "hrs-main" : ""}">${val}h</td>`;
+          }).join("");
+
+          let actionCell = "";
+          if (showActionCol) {
+            const draftBtn = `<button type="button" class="btn btn-primary draft-btn" data-id="${esc(p.id)}" ${canDraftNow ? "" : "disabled"}>draft</button>`;
+            const removeBtn = uiState.role === "admin"
+              ? `<button type="button" class="btn btn-danger remove-btn" data-id="${esc(p.id)}">remove</button>`
+              : "";
+            actionCell = `<td><div class="action-cell">${draftBtn}${removeBtn}</div></td>`;
+          }
+
+          return `
+            <tr>
+              <td>
+                <span class="player-name">${esc(p.name)}</span>
+                <span class="player-steamid mono">${esc(p.steamId64)}</span>
+              </td>
+              <td>${getDivTagHtml(p.division)}</td>
+              <td>${esc(CLASS_LABELS[prim.id] || prim.id)}</td>
+              ${hrsCells}
+              <td style="white-space:nowrap;">
+                <a href="${rglUrl}" target="_blank" rel="noopener">rgl</a> &middot;
+                <a href="${trendsUrl}" target="_blank" rel="noopener">trends.tf</a>
+              </td>
+              ${actionCell}
+            </tr>
+          `;
+        }).join("");
+      }
+
+      function renderSidebar() {
+        const rostersPane = $("pane-rosters");
+        const logPane = $("pane-log");
+        const logCount = $("log-count");
+        const turn = getCurrentTurn();
+
+        const log = draftState.draftLog || [];
+        if (logCount) logCount.textContent = log.length;
+
+        if (rostersPane) {
+          rostersPane.innerHTML = (draftState.teams || []).map(team => {
+            const isClock = turn && turn.team && turn.team.id === team.id;
+            const players = (team.roster || [])
+              .map(pid => (draftState.players || []).find(p => p.id === pid))
+              .filter(Boolean);
+
+            const slots = Array.from({ length: 5 }).map((_, idx) => {
+              const p = players[idx];
+              if (!p) {
+                return `<li class="roster-slot-empty"><span>${idx + 1}. —</span><span></span></li>`;
+              }
+              const prim = getPrimaryClass(p.hours);
+              const rglUrl = `https://rgl.gg/Public/PlayerProfile?p=${encodeURIComponent(p.steamId64)}`;
+              return `
+                <li>
+                  <span>${idx + 1}. <a href="${rglUrl}" target="_blank" rel="noopener">${esc(p.name)}</a> ${getDivTagHtml(p.division)}</span>
+                  <span class="muted">${esc(CLASS_LABELS[prim.id] || prim.id)}</span>
+                </li>
+              `;
+            }).join("");
+
+            return `
+              <div class="team-box ${isClock ? "on-clock" : ""}" style="border-left-color:${team.color};">
+                <div class="team-box-header">
+                  <div>
+                    <strong style="color:#ffffff;">${esc(team.name)}</strong>
+                    <span class="muted">(${esc(team.captain)})</span>
+                    ${isClock ? `<span style="font-size:11px; color:#f0c451;"> [picking]</span>` : ""}
+                  </div>
+                  <span class="mono muted">${players.length}/5</span>
+                </div>
+                <ul class="team-roster-list">${slots}</ul>
+              </div>
+            `;
+          }).join("");
+        }
+
+        if (logPane) {
+          if (!log.length) {
+            logPane.innerHTML = `<div class="muted" style="padding:12px 4px; text-align:center;">No picks yet.</div>`;
+          } else {
+            const reversed = [...log].reverse();
+            logPane.innerHTML = `<ul class="pick-log-list">` + reversed.map(e => `
+              <li>
+                <span class="mono muted">Rd ${e.round} #${e.pick}</span>
+                <span class="team-sq" style="background:${e.teamColor}"></span><strong style="color:#ffffff;">${esc(e.teamName)}</strong>
+                &mdash; ${esc(e.playerName)} <span class="muted">(${esc(e.primaryClass)})</span>
+              </li>
+            `).join("") + `</ul>`;
+          }
+        }
+      }
+
+      function renderAdminManagePool() {
+        const listEl = $("admin-manage-list");
+        const countEl = $("manage-pool-count");
+        const players = draftState.players || [];
+        if (countEl) countEl.textContent = players.length;
+        if (!listEl) return;
+
+        if (!players.length) {
+          listEl.innerHTML = `<div class="muted" style="padding:14px; text-align:center;">Pool is currently empty.</div>`;
+          return;
+        }
+
+        listEl.innerHTML = players.map(p => {
+          const prim = getPrimaryClass(p.hours);
+          const draftedTeam = p.draftedBy ? (draftState.teams || []).find(t => t.id === p.draftedBy) : null;
+          return `
+            <div class="admin-list-row">
+              <div>
+                <strong style="color:#ffffff;">${esc(p.name)}</strong>
+                ${getDivTagHtml(p.division)}
+                <span class="muted">${esc(CLASS_LABELS[prim.id] || prim.id)} (${prim.hrs}h)</span>
+                <span class="mono muted" style="font-size:11px;">${esc(p.steamId64)}</span>
+                ${draftedTeam ? `<span style="color:#f0c451; font-size:11px;"> [drafted: ${esc(draftedTeam.name)}]</span>` : ""}
+              </div>
+              <button type="button" class="btn btn-danger manage-remove-btn" data-id="${esc(p.id)}">remove</button>
+            </div>
+          `;
+        }).join("");
+      }
+
+      function renderAdminTeams() {
+        const list = $("admin-teams-list");
+        const snakeChk = $("chk-snake-draft");
+        if (snakeChk) snakeChk.checked = !!draftState.snakeDraft;
+        if (!list) return;
+
+        list.innerHTML = (draftState.teams || []).map(t => `
+          <div class="admin-list-row" data-team-id="${esc(t.id)}">
+            <div style="display:flex; flex-wrap:wrap; align-items:center; gap:6px; flex:1; min-width:240px;">
+              <span class="team-sq" style="background:${t.color}"></span>
+              <input type="text" class="edit-team-name" value="${esc(t.name)}" placeholder="Team Name" style="width:120px;" />
+              <input type="text" class="edit-team-captain" value="${esc(t.captain)}" placeholder="Captain" style="width:100px;" />
+              <input type="text" class="edit-team-key mono" value="${esc(t.key)}" placeholder="KEY-..." style="width:115px; text-transform:uppercase;" />
+            </div>
+            <div style="display:flex; gap:6px; flex-wrap:wrap;">
+              <button type="button" class="btn btn-primary save-team-btn" data-id="${esc(t.id)}">save</button>
+              <button type="button" class="btn copy-key-btn" data-key="${esc(t.key)}">copy key</button>
+              <button type="button" class="btn btn-danger del-team-btn" data-id="${esc(t.id)}">remove</button>
+            </div>
+          </div>
+        `).join("");
+      }
+
+      // ============================================================
+      // 7. MODALS & AUTH HELPERS
+      // ============================================================
+      function openLoginModal() {
+        const errEl = $("login-error");
+        const modalEl = $("login-modal");
+        const input = $("input-access-key");
+        if (errEl) errEl.classList.add("hidden");
+        if (modalEl) modalEl.classList.remove("hidden");
+        if (input) {
+          input.value = "";
+          input.focus();
+        }
+      }
+
+      function closeLoginModal() {
+        const modalEl = $("login-modal");
+        if (modalEl) modalEl.classList.add("hidden");
+      }
+
+      function openAdminModal() {
+        renderAdminTeams();
+        renderAdminManagePool();
+        const modalEl = $("admin-modal");
+        if (modalEl) modalEl.classList.remove("hidden");
+      }
+
+      function closeAdminModal() {
+        const modalEl = $("admin-modal");
+        if (modalEl) modalEl.classList.add("hidden");
+      }
+
+      function logout() {
+        uiState.role = "spectator";
+        uiState.teamId = null;
+        closeLoginModal();
+        closeAdminModal();
+        renderAll();
+        showBanner("Logged out. Viewing as spectator.", "info");
+      }
+
+      // ============================================================
+      // 8. SAFE APP INITIALIZATION
+      // ============================================================
+      function initApp() {
+        if (appInitialized) return;
+        appInitialized = true;
+
+        // Priority 1: Login, Admin, Logout, and Banner controls
+        bind("btn-open-login", "click", openLoginModal);
+        bind("btn-close-login", "click", closeLoginModal);
+        bind("btn-cancel-login", "click", closeLoginModal);
+        bind("btn-open-admin", "click", openAdminModal);
+        bind("btn-close-admin", "click", closeAdminModal);
+        bind("btn-logout", "click", logout);
+        bind("btn-close-banner", "click", () => {
+          const banner = $("status-banner");
+          if (banner) banner.classList.add("hidden");
+        });
+
+        bind("login-modal", "click", (e) => {
+          if (e.target && e.target.id === "login-modal") closeLoginModal();
+        });
+
+        bind("admin-modal", "click", (e) => {
+          if (e.target && e.target.id === "admin-modal") closeAdminModal();
+        });
+
+        bind("login-form", "submit", (e) => {
+          e.preventDefault();
+          const input = $("input-access-key");
+          const errEl = $("login-error");
+          const key = (input ? input.value : "").trim().toUpperCase();
+
+          if (key === ADMIN_KEY) {
+            uiState.role = "admin";
+            uiState.teamId = null;
+            if (input) input.value = "";
+            closeLoginModal();
+            renderAll();
+            showBanner("Signed in as admin.", "success");
+            return;
+          }
+
+          const team = (draftState.teams || []).find(t => (t.key || "").trim().toUpperCase() === key);
+          if (team) {
+            uiState.role = "drafter";
+            uiState.teamId = team.id;
+            if (input) input.value = "";
+            closeLoginModal();
+            renderAll();
+            showBanner(`Signed in as drafter for ${team.name}.`, "success");
+            return;
+          }
+
+          if (errEl) {
+            errEl.textContent = "Invalid access key.";
+            errEl.classList.remove("hidden");
+          }
+        });
+
+        // Confirm Modal
+        bind("btn-close-confirm", "click", closeConfirm);
+        bind("btn-confirm-cancel", "click", closeConfirm);
+        bind("btn-confirm-ok", "click", async () => {
+          const fn = pendingConfirmFn;
+          closeConfirm();
+          if (typeof fn === "function") await fn();
+        });
+
+        // Class Filter Buttons
+        bind("class-filter-bar", "click", (e) => {
+          const btn = e.target.closest("button[data-class]");
+          if (!btn) return;
+          uiState.selectedClass = btn.dataset.class;
+          renderClassButtonsAndHeaders();
+          renderPoolTable();
+        });
+
+        // Table Header Sorting
+        const poolThead = document.querySelector("#pool-table thead");
+        if (poolThead) {
+          poolThead.addEventListener("click", (e) => {
+            const th = e.target.closest("th[data-sort]");
+            if (!th) return;
+            uiState.selectedClass = th.dataset.sort;
+            renderClassButtonsAndHeaders();
+            renderPoolTable();
+          });
+        }
+
+        // Filter Controls
+        bind("chk-main-only", "change", (e) => {
+          uiState.mainOnly = e.target.checked;
+          renderPoolTable();
+        });
+        bind("search-input", "input", (e) => {
+          uiState.search = e.target.value;
+          renderPoolTable();
+        });
+
+        // Delegated Table Actions (draft & remove)
+        bind("pool-tbody", "click", (e) => {
+          const draftBtn = e.target.closest(".draft-btn");
+          if (draftBtn && !draftBtn.disabled) {
+            draftPlayer(draftBtn.dataset.id);
+            return;
+          }
+          const removeBtn = e.target.closest(".remove-btn");
+          if (removeBtn) {
+            removePlayer(removeBtn.dataset.id);
+          }
+        });
+
+        // Toolbar Quick Admin Actions
+        bind("btn-toolbar-load-samples", "click", loadSamplePlayers);
+        bind("btn-toolbar-clear-pool", "click", requestClearPool);
+
+        // Sidebar Tabs
+        bind("tab-rosters", "click", () => {
+          $("tab-rosters")?.classList.add("active");
+          $("tab-log")?.classList.remove("active");
+          $("pane-rosters")?.classList.remove("hidden");
+          $("pane-log")?.classList.add("hidden");
+        });
+        bind("tab-log", "click", () => {
+          $("tab-log")?.classList.add("active");
+          $("tab-rosters")?.classList.remove("active");
+          $("pane-log")?.classList.remove("hidden");
+          $("pane-rosters")?.classList.add("hidden");
+        });
+
+        // Admin Tabs
+        bind("admin-tabs-bar", "click", (e) => {
+          const btn = e.target.closest(".admin-tab-btn");
+          if (!btn) return;
+          document.querySelectorAll(".admin-tab-btn").forEach(b => b.classList.remove("active"));
+          btn.classList.add("active");
+          document.querySelectorAll(".admin-pane").forEach(p => p.classList.add("hidden"));
+          const targetPane = $("admin-pane-" + btn.dataset.tab);
+          if (targetPane) targetPane.classList.remove("hidden");
+          if (btn.dataset.tab === "manage") renderAdminManagePool();
+          if (btn.dataset.tab === "teams") renderAdminTeams();
+        });
+
+        // SteamID Auto-Extract & RGL Lookup
+        const steamInput = $("add-steamid");
+        if (steamInput) {
+          steamInput.addEventListener("input", () => {
+            const id = extractSteamId64(steamInput.value);
+            if (/^7656\d{13}$/.test(id)) {
+              const helper = $("link-trends-helper");
+              if (helper) helper.href = `https://trends.tf/player/${id}/`;
+            }
+          });
+        }
+
+        bind("btn-lookup-rgl", "click", async () => {
+          if (!steamInput) return;
+          const id = extractSteamId64(steamInput.value);
+          const status = $("rgl-lookup-status");
+          if (!/^7656\d{13}$/.test(id)) {
+            if (status) status.textContent = "Enter a valid 17-digit SteamID64 first.";
+            return;
+          }
+          steamInput.value = id;
+          if (status) status.textContent = "Fetching RGL profile...";
+          try {
+            const res = await fetch(`https://api.rgl.gg/v0/profile/${id}`);
+            if (!res.ok) throw new Error("Not found");
+            const data = await res.json();
+            if (data && data.name) {
+              const nameInput = $("add-name");
+              if (nameInput) nameInput.value = data.name;
+              if (status) status.textContent = `Found RGL name: ${data.name}`;
+            } else {
+              throw new Error("No name");
+            }
+          } catch {
+            if (status) status.textContent = "RGL lookup blocked or not found. Enter RGL name manually.";
+          }
+        });
+
+        // Add Single Player
+        bind("add-player-form", "submit", async (e) => {
+          e.preventDefault();
+          if (uiState.role !== "admin") return;
+          const steamId64 = extractSteamId64(steamInput ? steamInput.value : "");
+          const name = ($("add-name")?.value || "").trim();
+          const division = $("add-div")?.value || "Main";
+          const hours = {
+            scout: Number($("add-hrs-scout")?.value) || 0,
+            soldier: Number($("add-hrs-soldier")?.value) || 0,
+            demoman: Number($("add-hrs-demoman")?.value) || 0,
+            medic: Number($("add-hrs-medic")?.value) || 0
+          };
+
+          const ok = await mutateDraftState((state) => {
+            state.players.push({
+              id: "p-" + Date.now() + "-" + Math.random().toString(36).slice(2, 6),
+              name,
+              steamId64,
+              division,
+              hours,
+              draftedBy: null
+            });
+            return {
+              ok: true,
+              state,
+              message: `Added ${name} to pool.`,
+              type: "success",
+              event: createEventMeta("pool", `Added ${name}`)
+            };
+          });
+          if (ok) e.target.reset();
+        });
+
+        // Bulk Import (CSV or JSON)
+        bind("btn-bulk-import", "click", async () => {
+          if (uiState.role !== "admin") return;
+          const bulkEl = $("bulk-input");
+          const raw = (bulkEl ? bulkEl.value : "").trim();
+          if (!raw) return;
+
+          let imported = [];
+          try {
+            if (raw.startsWith("[")) {
+              const parsed = JSON.parse(raw);
+              if (!Array.isArray(parsed)) throw new Error("JSON must be an array");
+              imported = parsed.map((item, i) => ({
+                id: "p-json-" + Date.now() + "-" + i,
+                name: String(item.name || "Unknown").trim(),
+                steamId64: extractSteamId64(item.steamId64 || item.steamid || ""),
+                division: item.division || item.div || "Main",
+                hours: {
+                  scout: Number(item.hours?.scout ?? item.scout) || 0,
+                  soldier: Number(item.hours?.soldier ?? item.soldier) || 0,
+                  demoman: Number(item.hours?.demoman ?? item.demo) || 0,
+                  medic: Number(item.hours?.medic ?? item.medic) || 0
+                },
+                draftedBy: null
+              }));
+            } else {
+              const lines = raw.split(/\r?\n/).filter(Boolean);
+              imported = lines.map((line, i) => {
+                const [name, steamId64, division, sc, so, dm, md] = line.split(",").map(s => s.trim());
+                return {
+                  id: "p-csv-" + Date.now() + "-" + i,
+                  name: name || "Unknown",
+                  steamId64: extractSteamId64(steamId64 || ""),
+                  division: division || "Main",
+                  hours: {
+                    scout: Number(sc) || 0,
+                    soldier: Number(so) || 0,
+                    demoman: Number(dm) || 0,
+                    medic: Number(md) || 0
+                  },
+                  draftedBy: null
+                };
+              });
+            }
+          } catch {
+            showBanner("Invalid CSV or JSON format.", "error");
+            return;
+          }
+
+          const ok = await mutateDraftState((state) => {
+            state.players.push(...imported);
+            return {
+              ok: true,
+              state,
+              message: `Imported ${imported.length} players.`,
+              type: "success",
+              event: createEventMeta("pool", `Imported ${imported.length} players`)
+            };
+          });
+          if (ok && bulkEl) bulkEl.value = "";
+        });
+
+        bind("btn-bulk-load-samples", "click", loadSamplePlayers);
+
+        // Manage Pool Tab
+        bind("btn-manage-clear-pool", "click", requestClearPool);
+        bind("admin-manage-list", "click", (e) => {
+          const btn = e.target.closest(".manage-remove-btn");
+          if (btn) removePlayer(btn.dataset.id);
+        });
+
+        // Teams & Draft Tab
+        bind("chk-snake-draft", "change", async (e) => {
+          if (uiState.role !== "admin") return;
+          const checked = e.target.checked;
+          await mutateDraftState((state) => {
+            state.snakeDraft = checked;
+            return {
+              ok: true,
+              state,
+              message: `Draft order set to ${checked ? "snake" : "linear"}.`,
+              type: "info",
+              event: createEventMeta("team", "Updated draft order")
+            };
+          });
+        });
+
+        bind("admin-teams-list", "click", async (e) => {
+          const copyBtn = e.target.closest(".copy-key-btn");
+          if (copyBtn) {
+            copyText(copyBtn.dataset.key, `Copied key: ${copyBtn.dataset.key}`);
+            return;
+          }
+          const saveBtn = e.target.closest(".save-team-btn");
+          if (saveBtn) {
+            if (uiState.role !== "admin") return;
+            const row = saveBtn.closest(".admin-list-row");
+            const teamId = saveBtn.dataset.id;
+            const name = (row?.querySelector(".edit-team-name")?.value || "").trim();
+            const captain = (row?.querySelector(".edit-team-captain")?.value || "").trim();
+            const key = (row?.querySelector(".edit-team-key")?.value || "").trim().toUpperCase();
+            if (!name || !captain || !key) {
+              showBanner("Team name, captain, and access key are required.", "error");
+              return;
+            }
+            await mutateDraftState((state) => {
+              const team = state.teams.find(t => t.id === teamId);
+              if (!team) return { ok: false, message: "Team not found.", type: "error" };
+              team.name = name;
+              team.captain = captain;
+              team.key = key;
+              return {
+                ok: true,
+                state,
+                message: `Updated ${name}.`,
+                type: "success",
+                event: createEventMeta("team", `Updated team ${name}`)
+              };
+            });
+            return;
+          }
+          const delBtn = e.target.closest(".del-team-btn");
+          if (delBtn) {
+            if (uiState.role !== "admin") return;
+            const teamId = delBtn.dataset.id;
+            await mutateDraftState((state) => {
+              const target = state.teams.find(t => t.id === teamId);
+              state.teams = state.teams.filter(t => t.id !== teamId);
+              state.players.forEach(p => { if (p.draftedBy === teamId) p.draftedBy = null; });
+              return {
+                ok: true,
+                state,
+                message: target ? `Removed ${target.name}.` : "Team removed.",
+                type: "info",
+                event: createEventMeta("team", "Removed team")
+              };
+            });
+          }
+        });
+
+        bind("add-team-form", "submit", async (e) => {
+          e.preventDefault();
+          if (uiState.role !== "admin") return;
+          const name = ($("new-team-name")?.value || "").trim();
+          const captain = ($("new-team-captain")?.value || "").trim();
+          const key = ($("new-team-key")?.value || "").trim().toUpperCase();
+          if (!name || !captain || !key) return;
+
+          const ok = await mutateDraftState((state) => {
+            const palette = ["#8e63ad", "#5c92b8", "#c94a4a", "#529466", "#c99a2e"];
+            const color = palette[(state.teams || []).length % palette.length];
+            state.teams.push({
+              id: "team-" + Date.now() + "-" + Math.random().toString(36).slice(2, 5),
+              name,
+              captain,
+              key,
+              color,
+              roster: []
+            });
+            return {
+              ok: true,
+              state,
+              message: `Added ${name} (${key}).`,
+              type: "success",
+              event: createEventMeta("team", `Added team ${name}`)
+            };
+          });
+          if (ok) e.target.reset();
+        });
+
+        // Custom Self-Hosted Sync Config Form
+        bind("custom-sync-form", "submit", async (e) => {
+          e.preventDefault();
+          const raw = ($("custom-firebase-json")?.value || "").trim();
+          if (!raw) return;
+          try {
+            const parsed = JSON.parse(raw);
+            await initFirebase(parsed);
+            showBanner("Connected to custom sync room.", "success");
+          } catch {
+            showBanner("Invalid JSON config.", "error");
+          }
+        });
+
+        bind("btn-tool-undo", "click", undoLastPick);
+        bind("btn-tool-reset", "click", requestResetDraft);
+        bind("btn-tool-copy", "click", () => {
+          const lines = ["TF2 6v6 Draft Summary", ""];
+          (draftState.teams || []).forEach(t => {
+            lines.push(`${t.name} (Captain: ${t.captain})`);
+            const roster = (t.roster || [])
+              .map(pid => (draftState.players || []).find(p => p.id === pid))
+              .filter(Boolean);
+            if (!roster.length) {
+              lines.push("  (empty)");
+            } else {
+              roster.forEach((p, i) => {
+                const prim = getPrimaryClass(p.hours);
+                lines.push(`  ${i + 1}. ${p.name} [${p.division}] - ${CLASS_LABELS[prim.id]} (${prim.hrs}h) https://rgl.gg/Public/PlayerProfile?p=${p.steamId64}`);
+              });
+            }
+            lines.push("");
+          });
+          copyText(lines.join("\n"), "Draft summary copied to clipboard.");
+        });
+
+        // Escape key closes modals
+        document.addEventListener("keydown", (e) => {
+          if (e.key === "Escape") {
+            closeConfirm();
+            closeLoginModal();
+            closeAdminModal();
+          }
+        });
+
+        // Initial render first, then start cloud sync asynchronously
+        renderAll();
+        initFirebase();
+      }
+
+      if (document.readyState === "loading") {
+        document.addEventListener("DOMContentLoaded", initApp);
+      } else {
+        initApp();
+      }
+    })();
+  </script>
+</body>
+</html>
